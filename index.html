@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TeamUp Grad — Verified Graduation Project Team Builder</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-light: #dbeafe;
+      --accent: #0d9488;
+      --accent-light: #ccfbf1;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --border: #e2e8f0;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --font-scale: 1;
+    }
+
+    body.dark-mode {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-dark: #60a5fa;
+      --primary-light: #1e3a8a;
+      --accent: #14b8a6;
+      --accent-light: #134e4a;
+      --success: #22c55e;
+      --success-bg: #14532d;
+      --warning: #f59e0b;
+      --warning-bg: #451a03;
+      --danger: #ef4444;
+      --danger-bg: #450a0a;
+      --border: #334155;
+      --shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    body.large-text {
+      --font-scale: 1.16;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      font-size: calc(15px * var(--font-scale));
+      color: var(--text);
+      padding: 0;
+    }
+
+    @media (min-width: 500px) {
+      body { padding: 20px 0; }
+      .app-shell {
+        border-radius: 32px;
+        min-height: 840px;
+        border: 8px solid #1e293b;
+        overflow: hidden;
+      }
+      nav.bottom-nav {
+        border-bottom-left-radius: 24px;
+        border-bottom-right-radius: 24px;
+      }
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+      position: relative;
+      padding-bottom: 86px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    header h1 {
+      font-size: calc(1.12rem * var(--font-scale));
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    header small {
+      display: block;
+      font-size: calc(0.72rem * var(--font-scale));
+      opacity: 0.85;
+    }
+
+    .a11y-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .a11y-btn {
+      min-width: 48px;
+      min-height: 44px;
+      border: 1px solid rgba(255,255,255,0.45);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: calc(0.9rem * var(--font-scale));
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    .a11y-btn:hover { background: rgba(255,255,255,0.25); }
+    .a11y-btn:focus { outline: 3px solid #facc15; }
+
+    .screen {
+      display: none;
+      padding: 16px;
+      flex: 1;
+      animation: slideUp 0.22s ease-out;
+    }
+
+    .screen.active { display: block; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      color: #1e3a8a;
+    }
+
+    body.dark-mode .hero-banner {
+      background: linear-gradient(135deg, #1e293b 0%, #172554 100%);
+      border-color: #1e40af;
+      color: #dbeafe;
+    }
+
+    .user-summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: calc(0.8rem * var(--font-scale));
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: calc(0.76rem * var(--font-scale));
+      font-weight: 600;
+      margin: 2px 4px 2px 0;
+    }
+
+    .badge-verified { background: var(--success-bg); color: var(--success); }
+    .badge-skill { background: var(--primary-light); color: var(--primary); }
+    .badge-major { background: #ede9fe; color: #5b21b6; }
+    body.dark-mode .badge-major { background: #2e1065; color: #ddd6fe; }
+    .badge-power { background: var(--warning-bg); color: var(--warning); }
+    .badge-full { background: var(--danger-bg); color: var(--danger); }
+    .badge-id { background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border); }
+    .badge-looking { background: #fce7f3; color: #9d174d; border: 1px solid #fbcfe8; }
+    body.dark-mode .badge-looking { background: #500724; color: #fbcfe8; border-color: #831843; }
+
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: calc(0.95rem * var(--font-scale));
+      font-weight: 600;
+      cursor: pointer;
+      padding: 11px 16px;
+      margin-top: 10px;
+      box-shadow: 0 4px 10px rgba(29, 78, 216, 0.22);
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-secondary {
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      box-shadow: 0 4px 10px rgba(13, 148, 136, 0.22);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      box-shadow: none;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: calc(0.95rem * var(--font-scale));
+      margin-top: 6px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* Multi-select Desired Features / Criteria Chips */
+    .criteria-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 8px 0 14px;
+    }
+
+    .criteria-toggle {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: calc(0.82rem * var(--font-scale));
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .criteria-toggle.selected {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .peer-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .looking-box {
+      background: var(--surface-alt);
+      border-left: 3.5px solid var(--accent);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin: 8px 0;
+      font-size: calc(0.84rem * var(--font-scale));
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      min-height: 42px;
+      padding: 8px 15px;
+      border-radius: 22px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      font-weight: 600;
+      font-size: calc(0.85rem * var(--font-scale));
+      transition: all 0.15s;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 8px rgba(29, 78, 216, 0.25);
+    }
+
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      text-align: center;
+      font-size: calc(0.76rem * var(--font-scale));
+    }
+
+    .slot {
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .slot.free {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: #86efac;
+      font-weight: 700;
+    }
+
+    .slot.busy {
+      background: var(--surface-alt);
+      color: var(--muted);
+    }
+
+    .quick-replies {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .quick-btn {
+      min-height: 46px;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--primary);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: calc(0.88rem * var(--font-scale));
+      cursor: pointer;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .task-item:last-of-type { border-bottom: none; }
+
+    .task-item input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      min-height: 24px;
+      margin: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #16a34a 0%, #22c55e 100%);
+      width: 50%;
+      transition: width 0.35s ease;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 20px;
+      width: 100%;
+      max-width: 390px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border-left: 5px solid #22c55e;
+      z-index: 70;
+      display: none;
+      max-width: 90%;
+      font-size: calc(0.88rem * var(--font-scale));
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 424px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+    }
+
+    nav.bottom-nav button {
+      min-height: 66px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: calc(0.78rem * var(--font-scale));
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      position: relative;
+    }
+
+    nav.bottom-nav button.active {
+      color: var(--primary);
+    }
+
+    nav.bottom-nav button.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 40%;
+      height: 3.5px;
+      background: var(--primary);
+      border-radius: 0 0 4px 4px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header>
+    <div class="brand-title">
+      <div class="brand-logo">🎓</div>
+      <div>
+        <h1>TeamUp Grad</h1>
+        <small>Al-Azhar University • Verified</small>
+      </div>
+    </div>
+    <div class="a11y-controls">
+      <button class="a11y-btn" onclick="toggleTextSize()" aria-label="Increase Text Size">A+</button>
+      <button class="a11y-btn" onclick="toggleDarkMode()" aria-label="Toggle High Contrast Dark Mode">🌓</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- SCREEN 1: University ID, Major & Desired Teammate Features -->
+  <section id="screen-login" class="screen active">
+    <div class="hero-banner">
+      <strong>Welcome to TeamUp Grad</strong>
+      <p style="font-size: 0.88em; margin-top: 4px;">
+        Verify your student profile and specify the exact teammate features you are looking for.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom: 10px;">Student Profile & Search Goals</h2>
+
+      <label for="uni-id"><strong>University ID Number</strong></label>
+      <input type="text" id="uni-id" value="20235115" placeholder="e.g., 20235115" inputmode="numeric" />
+
+      <label for="uni-email"><strong>University Email</strong></label>
+      <input type="email" id="uni-email" value="student.20235115@alazhar.edu.ps" />
+
+      <label for="uni-major"><strong>University Major & Academic Level</strong></label>
+      <select id="uni-major">
+        <option value="Computer Science • 4th Year" data-code="CS">Computer Science — 4th Year (CS)</option>
+        <option value="Computer Systems Eng. • 5th Year" data-code="CSE">Computer Systems Engineering — 5th Year (CSE)</option>
+        <option value="Software Engineering • 4th Year" data-code="SE">Software Engineering — 4th Year (SE)</option>
+        <option value="Clinical Nutrition • 4th Year" data-code="NUT">Clinical Nutrition — 4th Year (Health)</option>
+      </select>
+
+      <label><strong>What Features Are You Looking For in a Teammate?</strong></label>
+      <p style="color: var(--muted); font-size: 0.82em; margin-top: 2px;">Tap to select your priority matching criteria:</p>
+      <div class="criteria-box" id="desired-criteria">
+        <button type="button" class="criteria-toggle selected" onclick="toggleCriterion(this)">🎨 UI/UX Design</button>
+        <button type="button" class="criteria-toggle selected" onclick="toggleCriterion(this)">✔ 95%+ Commitment</button>
+        <button type="button" class="criteria-toggle selected" onclick="toggleCriterion(this)">⚡ Power/Net Backup</button>
+        <button type="button" class="criteria-toggle" onclick="toggleCriterion(this)">⚙️ Backend APIs</button>
+        <button type="button" class="criteria-toggle" onclick="toggleCriterion(this)">📅 Afternoon Overlap</button>
+        <button type="button" class="criteria-toggle" onclick="toggleCriterion(this)">📝 Thesis Writing</button>
+      </div>
+
+      <label for="custom-goal"><strong>Specific Project Goal / Needed Role (Optional)</strong></label>
+      <input type="text" id="custom-goal" value="Looking for a committed UI/UX & Frontend partner for an AI mobile app" placeholder="Describe what you need in a partner..." />
+
+      <div class="badge badge-verified">✔ Auto-checks departmental eligibility rules</div>
+      <button class="btn" onclick="loginAndEnter()">Verify & Find Matching Peers →</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: Discover & Filter Peers -->
+  <section id="screen-discover" class="screen">
+    <div class="user-summary-strip">
+      <span><strong>ID:</strong> <span id="display-user-id">20235115</span></span>
+      <span class="badge badge-major" id="display-user-major">CS • 4th Year</span>
+    </div>
+
+    <div class="card" style="padding: 12px; margin-bottom: 12px;">
+      <div style="font-size: 0.82em; color: var(--muted); margin-bottom: 4px;"><strong>🎯 Your Target Teammate Features:</strong></div>
+      <div id="active-goals-bar"></div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap: 8px;">
+      <h2 style="font-size: 1.05rem;">Eligible Peers</h2>
+      <select id="sort-select" onchange="renderPeers()" style="width:auto; min-height:40px; margin:0; padding: 6px 10px;" aria-label="Sort peers">
+        <option value="rating">Sort: Highest Rating</option>
+        <option value="schedule">Sort: Schedule Match %</option>
+      </select>
+    </div>
+
+    <input type="search" id="search-input" oninput="renderPeers()" placeholder="🔍 Search by ID, major, skill, or needed role..." aria-label="Search peers" />
+
+    <div class="filter-row" role="group" aria-label="Filter by skill">
+      <button class="chip active" onclick="filterPeers('ALL', this)">All Eligible</button>
+      <button class="chip" onclick="filterPeers('UI/UX', this)">UI/UX Design</button>
+      <button class="chip" onclick="filterPeers('Backend', this)">Backend API</button>
+      <button class="chip" onclick="filterPeers('SPSS', this)">SPSS (Edge Case)</button>
+    </div>
+
+    <div id="peers-container"></div>
+  </section>
+
+  <!-- SCREEN 3: Candidate Profile & Quick Connect -->
+  <section id="screen-profile" class="screen">
+    <button class="btn btn-outline" style="margin-top:0; margin-bottom:12px;" onclick="switchScreen('screen-discover')">← Back to Eligible Peers</button>
+    <div class="card" id="profile-detail-card"></div>
+
+    <div class="card">
+      <h3>Quick Connect</h3>
+      <p style="color: var(--muted); font-size: 0.88em; margin-top: 4px;">Start a conversation without awkward cold calls:</p>
+      <div class="quick-replies">
+        <button class="quick-btn" onclick="sendQuickConnect('Hi! Our majors and schedules match well. Want to team up?')">
+          💬 "Hi! Our majors and schedules match well. Want to team up?"
+        </button>
+        <button class="quick-btn" onclick="sendQuickConnect('I liked your verified portfolio and what you are looking for!')">
+          💬 "I liked your verified portfolio and what you are looking for!"
+        </button>
+      </div>
+      <input type="text" id="custom-msg" placeholder="Or type a custom note about your project..." />
+      <button class="btn" onclick="sendCustomMessage()">Send Team Invite</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: Projects & Full Team Edge Case -->
+  <section id="screen-projects" class="screen">
+    <h2 style="margin-bottom: 4px;">Open Graduation Projects</h2>
+    <p style="color: var(--muted); font-size: 0.9em; margin-bottom: 14px;">Supervisor-approved ideas matched to your major.</p>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px;">
+        <span class="badge badge-verified">✔ Supervisor Approved</span>
+        <span class="badge badge-full">4/4 Members (Full)</span>
+      </div>
+      <h3 style="margin-top:8px;">Smart Campus Bus Tracker</h3>
+      <p style="color: var(--muted); font-size: 0.88em; margin: 6px 0;">Major: Computer Science • Tech: Flutter, Firebase</p>
+      <div class="looking-box">
+        <strong>Looking for:</strong> Flutter Developer & Real-time GPS Testing
+      </div>
+      <button class="btn btn-outline" onclick="handleFullTeamEdgeCase()">Request to Join (Test 4/4 Edge Case)</button>
+    </div>
+
+    <div id="full-team-recovery" class="card" style="display:none; border: 2px solid var(--warning);">
+      <strong style="color: var(--warning);">⚠ Team Reached Maximum Capacity (4/4)</strong>
+      <p style="margin: 6px 0; font-size: 0.9em;">Department rules cap teams at 4 students. Here is a similar open project in your major:</p>
+      <div style="background: var(--surface-alt); padding: 12px; border-radius: 12px; border: 1px solid var(--border); margin-top: 8px;">
+        <span class="badge badge-verified">3/4 Open Spot</span>
+        <h4 style="margin-top: 4px;">AI Study Companion App</h4>
+        <p style="font-size: 0.85em; color: var(--muted); margin: 4px 0;">Looking for: UI/UX or Frontend • Schedule Match: 88%</p>
+        <button class="btn btn-secondary" onclick="showToast('✔ Join request sent to AI Study Companion App!')">Join Open Alternative</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px;">
+        <span class="badge badge-verified">✔ Supervisor Approved</span>
+        <span class="badge badge-skill">2/4 Open Spots</span>
+      </div>
+      <h3 style="margin-top:8px;">Gaza Clinic Queue Optimizer</h3>
+      <p style="color: var(--muted); font-size: 0.88em; margin: 6px 0;">Major: Computer Science • Needs: Backend, Mobile</p>
+      <div class="looking-box">
+        <strong>Looking for:</strong> Reliable Backend API developer with 90%+ commitment
+      </div>
+      <button class="btn" onclick="showToast('✔ Request sent to Gaza Clinic Queue Optimizer!')">Request to Join</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: My Team Workspace -->
+  <section id="screen-workspace" class="screen">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap: 4px;">
+        <h2>My Team Workspace</h2>
+        <span class="badge badge-id" id="workspace-id-badge">ID: 20235115</span>
+      </div>
+      <p style="color: var(--muted); font-size: 0.88em; margin-top: 4px;" id="workspace-major-label">Major: Computer Science • 4th Year</p>
+      <div class="progress-bar" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-fill" id="workspace-progress"></div>
+      </div>
+      <p id="progress-label" style="font-size: 0.9em;"><strong>50% Completed</strong> (2 of 4 tasks verified)</p>
+    </div>
+
+    <div class="card" id="task-list">
+      <h3 style="margin-bottom: 6px;">Sprint 1 Accountability Checklist</h3>
+
+      <div class="task-item">
+        <input type="checkbox" checked onchange="updateProgress()" id="t1" />
+        <label for="t1" style="flex:1;"><strong>Database Schema</strong><br><small style="color:var(--muted);">Assigned: ID 20231042</small></label>
+        <span class="badge badge-verified">🔗 GitHub Proof</span>
+      </div>
+
+      <div class="task-item">
+        <input type="checkbox" checked onchange="updateProgress()" id="t2" />
+        <label for="t2" style="flex:1;"><strong>Figma Wireframes</strong><br><small style="color:var(--muted);">Assigned: ID 20234819</small></label>
+        <span class="badge badge-verified">🔗 Figma Proof</span>
+      </div>
+
+      <div class="task-item">
+        <input type="checkbox" onchange="updateProgress()" id="t3" />
+        <label for="t3" style="flex:1;"><strong>REST API Auth</strong><br><small style="color:var(--muted);">Assigned: ID 20231042</small></label>
+        <button class="badge badge-skill" style="border:none; cursor:pointer;" onclick="attachProof(this)">+ Attach Link</button>
+      </div>
+
+      <div class="task-item">
+        <input type="checkbox" onchange="updateProgress()" id="t4" />
+        <label for="t4" style="flex:1;"><strong>Usability Report</strong><br><small style="color:var(--muted);">Assigned: <span id="task-user-id">ID 20235115</span></small></label>
+        <button class="badge badge-skill" style="border:none; cursor:pointer;" onclick="attachProof(this)">+ Attach Link</button>
+      </div>
+
+      <button class="btn btn-secondary" onclick="showToast('📄 Official Al-Azhar University Team Form exported as PDF!')">
+        Export Official University Form (PDF)
+      </button>
+    </div>
+  </section>
+
+  <!-- Modal for Posting Looking-for-Teammate Card -->
+  <div id="post-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Post Teammate Request Card</h3>
+      <p style="color: var(--muted); font-size: 0.88em; margin: 6px 0 12px;">
+        Your request will be visible to verified peers in your department.
+      </p>
+      <label for="modal-skill"><strong>Needed Skill / Feature</strong></label>
+      <input type="text" id="modal-skill" value="SPSS Statistical Analysis" />
+      <label for="modal-note"><strong>Project Topic & Schedule</strong></label>
+      <textarea id="modal-note" rows="3" placeholder="Describe your graduation project and weekly availability..."></textarea>
+      <button class="btn btn-secondary" onclick="submitPostCard()">Publish Card Now</button>
+      <button class="btn btn-outline" onclick="closePostModal()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Main Navigation">
+    <button class="active" onclick="switchScreen('screen-discover', this)">🔍<span>Discover</span></button>
+    <button onclick="switchScreen('screen-projects', this)">📁<span>Projects</span></button>
+    <button onclick="switchScreen('screen-workspace', this)">✅<span>Workspace</span></button>
+    <button onclick="switchScreen('screen-login', this)">🎓<span>Profile</span></button>
+  </nav>
+</div>
+
+<script>
+  const peers = [
+    {
+      id: 1,
+      uniId: "20234819",
+      initials: "SK",
+      major: "Computer Science • 4th Year",
+      skill: "UI/UX",
+      lookingFor: "Backend developer (Node/Firebase) with afternoon free hours & GitHub portfolio",
+      rating: 4.9,
+      commitment: 98,
+      scheduleMatch: 90,
+      powerBackup: "Solar + Stable Net",
+      portfolio: "behance.net/ux-portfolio-4819",
+      slots: ["Free", "Busy", "Free", "Free", "Free"]
+    },
+    {
+      id: 2,
+      uniId: "20231042",
+      initials: "OM",
+      major: "Computer Science • 4th Year",
+      skill: "Backend",
+      lookingFor: "UI/UX designer & documentation lead with 95%+ deadline commitment",
+      rating: 4.8,
+      commitment: 95,
+      scheduleMatch: 85,
+      powerBackup: "UPS + Library Access",
+      portfolio: "github.com/dev-student-1042",
+      slots: ["Free", "Free", "Busy", "Free", "Free"]
+    },
+    {
+      id: 3,
+      uniId: "20236290",
+      initials: "ND",
+      major: "Computer Science • 4th Year",
+      skill: "UI/UX",
+      lookingFor: "Full-stack partner for an educational mobile app with stable internet",
+      rating: 4.7,
+      commitment: 92,
+      scheduleMatch: 95,
+      powerBackup: "Power Bank + 4G",
+      portfolio: "dribbble.com/ui-designer-6290",
+      slots: ["Free", "Free", "Free", "Busy", "Free"]
+    }
+  ];
+
+  let currentSkill = "ALL";
+  let userUniId = "20235115";
+  let userMajor = "Computer Science • 4th Year";
+
+  function toggleCriterion(btn) {
+    btn.classList.toggle("selected");
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.style.display = "block";
+    setTimeout(() => { toast.style.display = "none"; }, 3200);
+  }
+
+  function toggleTextSize() {
+    document.body.classList.toggle("large-text");
+    showToast("🔍 Text size updated for readability");
+  }
+
+  function toggleDarkMode() {
+    document.body.classList.toggle("dark-mode");
+    showToast("🌓 High-contrast display toggled");
+  }
+
+  function switchScreen(screenId, navBtn) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(screenId).classList.add("active");
+    if (navBtn) {
+      document.querySelectorAll("nav.bottom-nav button").forEach(b => b.classList.remove("active"));
+      navBtn.classList.add("active");
+    }
+  }
+
+  function loginAndEnter() {
+    const idVal = document.getElementById("uni-id").value.trim();
+    const majorSelect = document.getElementById("uni-major");
+    const selectedOption = majorSelect.options[majorSelect.selectedIndex];
+
+    if (!idVal) {
+      showToast("⚠ Please enter your University ID number.");
+      return;
+    }
+
+    userUniId = idVal;
+    userMajor = selectedOption.value;
+    const majorCode = selectedOption.getAttribute("data-code");
+
+    document.getElementById("display-user-id").textContent = userUniId;
+    document.getElementById("display-user-major").textContent = "🎓 " + majorCode + " • Verified";
+    document.getElementById("workspace-id-badge").textContent = "ID: " + userUniId;
+    document.getElementById("workspace-major-label").textContent = "Major: " + userMajor;
+    document.getElementById("task-user-id").textContent = "ID " + userUniId;
+
+    // Render selected target features in Discover
+    const selectedCriteria = Array.from(document.querySelectorAll("#desired-criteria .criteria-toggle.selected"))
+      .map(el => `<span class="badge badge-looking">${el.textContent}</span>`).join("");
+    const customGoal = document.getElementById("custom-goal").value.trim();
+    document.getElementById("active-goals-bar").innerHTML =
+      (selectedCriteria || '<span class="badge badge-skill">Any Eligible Peer</span>') +
+      (customGoal ? `<div style="margin-top:6px; font-size:0.83em; color:var(--text);">"${customGoal}"</div>` : "");
+
+    showToast(`✔ Verified ID ${userUniId} (${majorCode})!`);
+    switchScreen("screen-discover", document.querySelectorAll("nav.bottom-nav button")[0]);
+    renderPeers();
+  }
+
+  function filterPeers(skill, btn) {
+    currentSkill = skill;
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    renderPeers();
+  }
+
+  function renderPeers() {
+    const container = document.getElementById("peers-container");
+    const sortBy = document.getElementById("sort-select").value;
+    const query = (document.getElementById("search-input")?.value || "").toLowerCase();
+
+    let filtered = currentSkill === "ALL" ? [...peers] : peers.filter(p => p.skill === currentSkill);
+    if (query) {
+      filtered = filtered.filter(p =>
+        p.uniId.includes(query) ||
+        p.major.toLowerCase().includes(query) ||
+        p.skill.toLowerCase().includes(query) ||
+        p.lookingFor.toLowerCase().includes(query)
+      );
+    }
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="card" style="border: 2px dashed var(--primary); text-align:center; padding: 22px 16px;">
+          <h3>No Eligible Peers Found</h3>
+          <p style="color: var(--muted); font-size: 0.9em; margin: 8px 0 12px;">
+            Don't hit a dead end! Post a Looking-for-Teammate card so peers matching "${currentSkill !== 'ALL' ? currentSkill : query}" can find you.
+          </p>
+          <button class="btn btn-secondary" onclick="openPostModal()">
+            + Post "Looking for Teammate" Card
+          </button>
+        </div>`;
+      return;
+    }
+
+    filtered.sort((a, b) => sortBy === "rating" ? b.rating - a.rating : b.scheduleMatch - a.scheduleMatch);
+
+    container.innerHTML = filtered.map(p => `
+      <div class="card">
+        <div class="peer-header">
+          <div class="avatar">${p.initials}</div>
+          <div style="flex:1;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3 style="font-size: 1rem;">Student ID: ${p.uniId}</h3>
+              <span class="badge badge-verified">★ ${p.rating} (${p.commitment}%)</span>
+            </div>
+            <p style="color: var(--muted); font-size:0.84em; margin-top:2px;">🎓 ${p.major}</p>
+          </div>
+        </div>
+        <div class="looking-box">
+          <strong>🎯 Looking for:</strong> ${p.lookingFor}
+        </div>
+        <div>
+          <span class="badge badge-skill">${p.skill}</span>
+          <span class="badge badge-verified">📅 ${p.scheduleMatch}% Match</span>
+          <span class="badge badge-power">⚡ ${p.powerBackup}</span>
+        </div>
+        <button class="btn" onclick="openProfile(${p.id})">View Schedule & Connect</button>
+      </div>
+    `).join("");
+  }
+
+  function openProfile(id) {
+    const p = peers.find(item => item.id === id);
+    const days = ["Sun", "Mon", "Tue", "Wed", "Thu"];
+    document.getElementById("profile-detail-card").innerHTML = `
+      <div class="peer-header">
+        <div class="avatar" style="width:56px; height:56px; font-size:1.25rem;">${p.initials}</div>
+        <div>
+          <h2>Student ID: ${p.uniId}</h2>
+          <p style="color: var(--muted); font-size:0.9em;">🎓 ${p.major}</p>
+        </div>
+      </div>
+      <div class="looking-box">
+        <strong>🎯 Features This Student Is Looking For:</strong><br>${p.lookingFor}
+      </div>
+      <div style="margin: 10px 0;">
+        <span class="badge badge-verified">✔ ${p.commitment}% Commitment Score</span>
+        <span class="badge badge-power">⚡ ${p.powerBackup}</span>
+      </div>
+      <p style="font-size: 0.92em;"><strong>Verified Portfolio:</strong> <a href="#" style="color:var(--primary); font-weight:600;" onclick="showToast('Opening ${p.portfolio}...')">${p.portfolio}</a></p>
+      <h4 style="margin-top:14px; font-size: 0.95em;">Weekly Afternoon Free-Time Overlap (${p.scheduleMatch}%)</h4>
+      <div class="schedule-grid">
+        ${days.map((d, i) => `
+          <div class="slot ${p.slots[i] === 'Free' ? 'free' : 'busy'}">
+            <div>${d}</div>
+            <div>${p.slots[i]}</div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    switchScreen("screen-profile");
+  }
+
+  function openPostModal() {
+    document.getElementById("modal-skill").value = currentSkill !== "ALL" ? currentSkill : "UI/UX & Backend";
+    document.getElementById("post-modal").style.display = "flex";
+  }
+
+  function closePostModal() {
+    document.getElementById("post-modal").style.display = "none";
+  }
+
+  function submitPostCard() {
+    const skill = document.getElementById("modal-skill").value.trim() || "Teammate";
+    closePostModal();
+    showToast(`📌 Your "Looking for ${skill}" card (ID: ${userUniId}) is now live!`);
+  }
+
+  function sendQuickConnect(text) {
+    showToast("✔ Sent: " + text);
+  }
+
+  function sendCustomMessage() {
+    const input = document.getElementById("custom-msg");
+    if (!input.value.trim()) {
+      showToast("⚠ Please type a message or tap a quick chip.");
+      return;
+    }
+    showToast("✔ Custom invite sent: " + input.value);
+    input.value = "";
+  }
+
+  function handleFullTeamEdgeCase() {
+    document.getElementById("full-team-recovery").style.display = "block";
+    showToast("⚠ Team is full (4/4). Showing open alternative!");
+  }
+
+  function updateProgress() {
+    const checkboxes = document.querySelectorAll("#task-list input[type='checkbox']");
+    const checked = Array.from(checkboxes).filter(c => c.checked).length;
+    const pct = Math.round((checked / checkboxes.length) * 100);
+    document.getElementById("workspace-progress").style.width = pct + "%";
+    document.getElementById("progress-label").innerHTML = `<strong>${pct}% Completed</strong> (${checked} of ${checkboxes.length} tasks verified)`;
+  }
+
+  function attachProof(btn) {
+    btn.textContent = "🔗 Proof Attached";
+    btn.className = "badge badge-verified";
+    showToast("🔗 GitHub/Figma deliverable link attached!");
+  }
+
+  renderPeers();
+</script>
+</body>
+</html>
